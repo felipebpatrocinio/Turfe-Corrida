@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Not a Turfe</title>
+    <link rel="stylesheet" href="grupo9.css">
+</head>
+
+<body>
+
+    <header>
+        <nav>
+            <h2>Not a Turfe ®</h2>
+        </nav>
+    </header>
+
+    <main>
+        <section class="registro" id="section_registro">
+            <div class="container_registro">
+                Quantidade de cavalos (2 a 6)<br>
+                <input id="input_cavalo" type="number" min="2" max="6" value="3"><br> <br>
+
+                Quantidade de voltas (mín.1)<br>
+                <input id="input_voltas" type="number" min="1" value="7"><br> <br>
+
+                <button onclick="registrar()"><b>Registrar</b></button>
+            </div>
+
+            <div class="container_informacoes">
+                <div class="cavalos" id="div_cavalos">
+                    <b>Todos os cavalos</b>
+                    <div id="nomes_cavalos" class="nomesCavalos"></div>
+                    <div id="nomes_cavalos2" class="nomesCavalos"></div>
+                </div>
+                <div class="voltas">
+                    <b>Total de voltas</b>
+                    <div class="bandeira_voltas">
+                        <img src="assets/bandeiraVolta.png" style="width: 80px; height: 80px;">
+                        <span id="span_msgVoltas"></span>
+                    </div>
+
+                </div>
+
+                <div class="largada">
+                    <span>Para iniciar a corrida, clique no botão abaixo</span>
+                    <button onclick="largada()" id="button_largada" disabled>Dar largada</button>
+                </div>
+                <div id="div_mensagem"></div>
+            </div>
+        </section>
+
+        <section class="video" id="section_video">
+            <video id="meu_video">
+                <source src="assets/videoCorrida.mov" type="video/mp4">
+                Erro ao reproduzir o vídeo
+            </video>
+        </section>
+
+
+        <section class="resultado" id="section_resultado">
+            <div class="container_resultadoVolta">
+                <div id="div_resultadoVolta"></div>
+            </div>
+            <div class="container_podio">
+                <h3>Pódio (menor tempo acumulado)</h3>
+                <div id="div_podio3"></div>
+            </div>
+            <div class="container_podioCompleto">
+                <div id="div_podioCompleto"></div>
+            </div>
+        </section>
+    </main>
+
+</body>
+
+</html>
+
+<script>
+    var listaVoltas = [];
+    var listaCavalos = [];
+    var pontosAcumulados = [];
+    var qtdCavalos = 0;
+    var qtdVoltas = 0;
+    var botaoLargada = document.getElementById('button_largada');
+
+    function registrar() {
+        var totalCavalo = Number(input_cavalo.value);
+        var totalVoltas = Number(input_voltas.value);
+
+        if (totalCavalo < 2 || totalCavalo > 6) {
+            alert('Informe entre 2 e 6 cavalos.');
+        } else if (totalVoltas < 1) {
+            alert('Informe pelo menos 1 volta.');
+        } else {
+
+            listaCavalos = [];
+
+            for (var i = 0; i < totalCavalo; i++) {
+                var nomeAtual = prompt('Insira o nome do cavalo: ');
+
+                while (nomeAtual == '') {
+                    var nomeAtual = prompt('Insira um nome válido para o cavalo: ');
+                }
+
+                listaCavalos.push(nomeAtual);
+            }
+
+            pontosAcumulados = [];
+            listaVoltas = [];
+
+            for (var i = 0; i < totalCavalo; i++) {
+                pontosAcumulados.push(0);
+            }
+
+            qtdCavalos = totalCavalo;
+            qtdVoltas = totalVoltas;
+
+            botaoLargada.disabled = false;
+
+            for (var i = 0; i < qtdVoltas; i++) {
+                listaVoltas.push([]);
+            }
+
+            var cavalos = '';
+            var cavalos2 = '';
+
+            for (var i = 0; i < listaCavalos.length; i++) {
+                var cavaloAtual = listaCavalos[i];
+
+                if (i >= 3) {
+                    cavalos2 += `<div id="div_cavalo" style="display: flex; flex-direction: column;">
+                    <img src="assets/cavaloNome.png" style="width: 60px;">
+                    <span>${cavaloAtual}</span></div>`;
+                } else {
+                    cavalos += `<div id="div_cavalo" style="display: flex; flex-direction: column;">
+                    <img src="assets/cavaloNome.png" style="width: 60px;">
+                    <span>${cavaloAtual}</span></div>`;
+                }
+            }
+
+            span_msgVoltas.innerHTML = `${qtdVoltas}`;
+            nomes_cavalos.innerHTML += cavalos;
+            nomes_cavalos2.innerHTML += cavalos2;
+
+        }
+    }
+
+    function largada() {
+        section_registro.style.display = 'none';
+        iniciarVideo();
+
+        for (var i = 0; i < qtdVoltas; i++) {
+            var listaVoltaAtual = [];
+
+            for (var j = 0; j < qtdCavalos; j++) {
+                var tempo = Number((Math.random() * 2 + 7).toFixed(1));
+
+                pontosAcumulados[j] += tempo;
+
+                listaVoltaAtual.push([listaCavalos[j], tempo, pontosAcumulados[j]]);
+            }
+
+            listaVoltas[i] = listaVoltaAtual;
+        }
+
+        var resultadoVolta = '<h3>Resultados por volta</h3>';
+
+        for (var i = 0; i < listaVoltas.length; i++) {
+            resultadoVolta += `<b>${i + 1}ª Volta</b> <br>`;
+
+
+            for (var j = 0; j < listaVoltas[i].length; j++) {
+                var voltaAtual = listaVoltas[i];
+                var nome = voltaAtual[j][0];
+                var tempoVolta = voltaAtual[j][1];
+                var acumulado = (voltaAtual[j][2]).toFixed(1);
+
+                resultadoVolta += `${nome} - ${tempoVolta} - ${acumulado} <br>`;
+            }
+
+            resultadoVolta += '<br>';
+
+        }
+
+        var rankingNome = [];
+        var rankingTempo = [];
+
+        for (var i = 0; i < qtdCavalos; i++) {
+            rankingNome.push(listaCavalos[i]);
+            rankingTempo.push(pontosAcumulados[i]);
+        }
+
+        for (var i = 0; i < rankingTempo.length - 1; i++) {
+
+            for (var j = i + 1; j < rankingNome.length; j++) {
+                if (rankingTempo[j] < rankingTempo[i]) {
+
+                    var tempo = rankingTempo[i];
+                    var nome = rankingNome[i];
+
+                    rankingTempo[i] = rankingTempo[j];
+                    rankingNome[i] = rankingNome[j];
+                    rankingTempo[j] = tempo;
+                    rankingNome[j] = nome;
+                }
+            }
+        }
+
+        var podio3 = '';
+
+        for (var i = 0; i < 3; i++) {
+
+            if (rankingTempo[i] == undefined) {
+                podio3 += `${i + 1}º Sem cavalo<br>`;
+            } else if (i == 0) {
+                podio3 += `<div id="div_top1"> <b>${i + 1}º  ${rankingNome[i]}</b> <br> <br> ${(rankingTempo[i]).toFixed(1)} </div>`;
+            } else if (i == 1) {
+                podio3 += `<div id="div_top2"> <b>${i + 1}º ${rankingNome[i]}</b> <br> <br> ${(rankingTempo[i]).toFixed(1)} </div>`;
+            } else {
+                podio3 += `<div id="div_top3"> <b>${i + 1}º ${rankingNome[i]}</b> <br> <br> ${(rankingTempo[i]).toFixed(1)} </div>`;
+            }
+        }
+
+        var podioCompleto = '<h3>Classificação completa</h3>';
+
+        for (var i = 0; i < rankingNome.length; i++) {
+            podioCompleto += `${i + 1}º ${rankingNome[i]}: ${(rankingTempo[i]).toFixed(1)}<br>`;
+        }
+
+        div_resultadoVolta.innerHTML = resultadoVolta;
+        div_podio3.innerHTML = podio3;
+        div_podioCompleto.innerHTML = podioCompleto;
+    }
+
+    function iniciarVideo() {
+        section_video.style.display = 'flex';
+        meu_video.play();
+
+        meu_video.onended = function () {
+            section_video.style.display = 'none';
+            section_resultado.style.display = 'flex';
+        };
+    }
+
+</script>
